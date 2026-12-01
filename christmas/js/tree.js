@@ -6,8 +6,8 @@ const TREE_HEIGHT = 5.8;
 const TREE_RADIUS = 2.05;
 const TREE_BASE_Y = 0.15;
 
-const PALETTE = [0xfff3cf, 0xf5c96a, 0x3ee6a8, 0x9fc6ff, 0xe85d75, 0xffb27a];
-const PALETTE_WEIGHTS = [0.3, 0.22, 0.2, 0.14, 0.07, 0.07];
+const PALETTE = [0xff8ec7, 0xffc2e2, 0xb892ff, 0xfdf6ff, 0xff5fa2, 0x8a4fa8];
+const PALETTE_WEIGHTS = [0.26, 0.2, 0.18, 0.2, 0.09, 0.07];
 
 export async function createTreeScene(canvas) {
   const THREE = await import('three');
@@ -23,7 +23,7 @@ export async function createTreeScene(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x060b18, 1);
+  renderer.setClearColor(0x0b0612, 1);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
@@ -34,8 +34,8 @@ export async function createTreeScene(canvas) {
   scene.add(createStarField(THREE, glowTexture, isMobile));
 
   // 礼物盒需要基础布光
-  scene.add(new THREE.HemisphereLight(0x9db8ff, 0x160f22, 1.2));
-  const keyLight = new THREE.DirectionalLight(0xffe3b8, 1.9);
+  scene.add(new THREE.HemisphereLight(0xffc2e2, 0x1a0c20, 1.15));
+  const keyLight = new THREE.DirectionalLight(0xffe0f0, 1.8);
   keyLight.position.set(4, 8, 5);
   scene.add(keyLight);
 
@@ -47,9 +47,9 @@ export async function createTreeScene(canvas) {
     new THREE.PlaneGeometry(18, 18),
     new THREE.MeshBasicMaterial({
       map: glowTexture,
-      color: 0x2fae7d,
+      color: 0xff5fa2,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.22,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
@@ -154,34 +154,118 @@ export async function createTreeScene(canvas) {
   treePoints.frustumCulled = false;
   treeGroup.add(treePoints);
 
-  // ---- 树顶星星 ----
-  const starGlow = new THREE.Sprite(
+  // ---- 树顶库洛米 ----
+  const heartTexture = createHeartTexture(THREE);
+  const batTexture = createBatTexture(THREE);
+
+  const topperHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: glowTexture,
-      color: 0xffd77a,
+      color: 0xff8ec7,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.45,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
   );
-  starGlow.scale.setScalar(2.6);
-  starGlow.position.set(0, TREE_BASE_Y + TREE_HEIGHT + 0.4, 0);
+  topperHalo.scale.setScalar(3.2);
+  topperHalo.position.set(0, TREE_BASE_Y + TREE_HEIGHT + 0.2, 0);
+  topperHalo.renderOrder = 0;
+  treeGroup.add(topperHalo);
 
-  const starCore = new THREE.Sprite(
+  const topperBaseY = TREE_BASE_Y + TREE_HEIGHT + 0.1;
+  let topper = null;
+  try {
+    const topperTexture = await loadTexture(THREE, './assets/kuromi-topper.png');
+    const topperHeight = isMobile ? 1.9 : 2.0;
+    const topperRatio = topperTexture.image.width / topperTexture.image.height;
+    topper = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: topperTexture,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+      })
+    );
+    topper.scale.set(topperHeight * topperRatio, topperHeight, 1);
+    topper.position.set(0, topperBaseY, 0);
+    topper.renderOrder = 1;
+    treeGroup.add(topper);
+  } catch (error) {
+    console.warn('[christmas] 树顶库洛米素材加载失败', error);
+  }
+
+  // ---- 挂在树上的爱心与小蝙蝠 ----
+  const decorations = [];
+  const decorationTextures = [heartTexture, batTexture];
+  const decorationColors = [0xff8ec7, 0xb892ff, 0xfdf6ff];
+  const decorationCount = isMobile ? 14 : 22;
+  for (let i = 0; i < decorationCount; i++) {
+    const t = 0.14 + Math.random() * 0.8;
+    const radius = TREE_RADIUS * (1 - t) * 0.96 + 0.05;
+    const angle = Math.random() * Math.PI * 2;
+    const material = new THREE.SpriteMaterial({
+      map: decorationTextures[i % decorationTextures.length],
+      color: decorationColors[i % decorationColors.length],
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const sprite = new THREE.Sprite(material);
+    const scale = 0.26 + Math.random() * 0.2;
+    sprite.scale.set(scale, scale, 1);
+    sprite.position.set(
+      Math.cos(angle) * radius,
+      TREE_BASE_Y + t * TREE_HEIGHT,
+      Math.sin(angle) * radius
+    );
+    sprite.userData.phase = Math.random() * Math.PI * 2;
+    decorations.push(sprite);
+    treeGroup.add(sprite);
+  }
+
+  // ---- 树下的小库洛米 ----
+  let mascotTexture;
+  try {
+    mascotTexture = await loadTexture(THREE, './assets/kuromi-stand.png');
+  } catch (error) {
+    console.warn('[christmas] 库洛米立绘加载失败，使用内置图形', error);
+    mascotTexture = createMascotTexture(THREE);
+  }
+
+  const mascotScale = isMobile ? 1.15 : 1.5;
+
+  const mascotHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: glowTexture,
-      color: 0xfff6dd,
+      color: 0xff8ec7,
       transparent: true,
-      opacity: 1,
+      opacity: 0.24,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
   );
-  starCore.scale.setScalar(1.1);
-  starCore.position.copy(starGlow.position);
+  mascotHalo.scale.setScalar(mascotScale * 1.8);
 
-  treeGroup.add(starGlow, starCore);
+  const mascot = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: mascotTexture,
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+  mascot.scale.set(mascotScale * 0.897, mascotScale, 1);
+  mascot.position.set(isMobile ? 1.35 : 2.55, mascotScale * 0.5, 1.5);
+  mascotHalo.position.copy(mascot.position);
+  mascotHalo.renderOrder = 0;
+  mascot.renderOrder = 1;
+  scene.add(mascotHalo, mascot);
+
+  let mascotClickHandler = null;
+  function onMascotClick(handler) {
+    mascotClickHandler = handler;
+  }
 
   // ---- 点击爆裂粒子 ----
   const burstLimit = isMobile ? 160 : 260;
@@ -227,14 +311,23 @@ export async function createTreeScene(canvas) {
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
 
-  function getHitPoint(clientX, clientY) {
+  function updateRaycaster(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
+  }
+
+  function getHitPoint(clientX, clientY) {
+    updateRaycaster(clientX, clientY);
     const hits = raycaster.intersectObject(hitSphere, false);
     if (hits.length > 0) return hits[0].point.clone();
     return new THREE.Vector3(0, 2.6, 1.4);
+  }
+
+  function isPointerOnMascot(clientX, clientY) {
+    updateRaycaster(clientX, clientY);
+    return raycaster.intersectObject(mascot, false).length > 0;
   }
 
   function spawnBurst(point) {
@@ -257,7 +350,7 @@ export async function createTreeScene(canvas) {
 
   function spawnRing(point) {
     const material = new THREE.MeshBasicMaterial({
-      color: 0xf5c96a,
+      color: 0xff8ec7,
       transparent: true,
       opacity: 0.65,
       depthWrite: false,
@@ -416,7 +509,15 @@ export async function createTreeScene(canvas) {
 
     if (pointers.size === 0) {
       if (dragging && dragMoved < 8 && performance.now() - downTime < 450) {
-        burstAt(getHitPoint(event.clientX, event.clientY));
+        if (isPointerOnMascot(event.clientX, event.clientY)) {
+          const worldPoint = new THREE.Vector3();
+          mascot.getWorldPosition(worldPoint);
+          worldPoint.y += 0.15;
+          burstAt(worldPoint);
+          if (mascotClickHandler) mascotClickHandler();
+        } else {
+          burstAt(getHitPoint(event.clientX, event.clientY));
+        }
       }
       dragging = false;
       canvas.classList.remove('is-grabbing');
@@ -485,9 +586,21 @@ export async function createTreeScene(canvas) {
     treeMaterial.uniforms.uBrightness.value = currentBrightness;
 
     const pulse = 1 + Math.sin(time * 1.6) * 0.08;
-    starGlow.scale.setScalar(2.6 * pulse);
-    starGlow.material.opacity = 0.4 + 0.4 * currentBrightness;
-    starCore.scale.setScalar(1.1 + Math.sin(time * 2.2) * 0.06);
+    topperHalo.scale.setScalar(3.2 * pulse);
+    topperHalo.material.opacity = 0.26 + 0.28 * currentBrightness;
+    if (topper) {
+      topper.position.y = topperBaseY + Math.sin(time * 1.8) * 0.03;
+      topper.material.rotation = Math.sin(time * 1.2) * 0.03;
+    }
+
+    for (const decoration of decorations) {
+      decoration.material.opacity =
+        (0.55 + 0.32 * Math.sin(time * 2 + decoration.userData.phase)) *
+        (0.35 + 0.65 * currentBrightness);
+    }
+
+    mascot.position.y = mascotScale * 0.5 + Math.sin(time * 1.8) * 0.025;
+    mascotHalo.position.copy(mascot.position);
 
     updateBursts(dt);
 
@@ -527,12 +640,14 @@ export async function createTreeScene(canvas) {
     scene,
     camera,
     glowTexture,
+    heartTexture,
     isMobile,
     onFrame,
     setLights,
     setBrightness,
     celebrate,
     burstAt,
+    onMascotClick,
     snapshot,
     stop,
     start,
@@ -573,9 +688,9 @@ function createStarField(THREE, glowTexture, isMobile) {
   const material = new THREE.PointsMaterial({
     size: 0.5,
     map: glowTexture,
-    color: 0xbfd4ff,
+    color: 0xffd9ee,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.5,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     sizeAttenuation: true,
@@ -587,19 +702,35 @@ function createStarField(THREE, glowTexture, isMobile) {
 
 function createGifts(THREE, group) {
   const gifts = [
-    { color: 0xc94a5a, size: [0.92, 0.76, 0.92], position: [1.6, 0.38, 0.9], rotation: 0.35 },
-    { color: 0x2f7a5c, size: [0.72, 0.9, 0.72], position: [-1.55, 0.45, 0.6], rotation: -0.5 },
-    { color: 0xd9a441, size: [0.62, 0.56, 0.62], position: [0.45, 0.28, 1.72], rotation: 0.8 },
-    { color: 0x7d6bb3, size: [0.56, 0.5, 0.56], position: [-0.85, 0.25, 1.55], rotation: 0.2 },
+    {
+      color: 0x1c0f22,
+      ribbon: 0xff8ec7,
+      size: [0.92, 0.76, 0.92],
+      position: [1.6, 0.38, 0.9],
+      rotation: 0.35,
+    },
+    {
+      color: 0x2a1335,
+      ribbon: 0xb892ff,
+      size: [0.72, 0.9, 0.72],
+      position: [-1.55, 0.45, 0.6],
+      rotation: -0.5,
+    },
+    {
+      color: 0xff8ec7,
+      ribbon: 0x2a1335,
+      size: [0.62, 0.56, 0.62],
+      position: [0.45, 0.28, 1.72],
+      rotation: 0.8,
+    },
+    {
+      color: 0x160b1c,
+      ribbon: 0xffc2e2,
+      size: [0.56, 0.5, 0.56],
+      position: [-0.85, 0.25, 1.55],
+      rotation: 0.2,
+    },
   ];
-
-  const ribbonMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf5c96a,
-    roughness: 0.35,
-    metalness: 0.3,
-    emissive: 0x3a2a05,
-    emissiveIntensity: 0.6,
-  });
 
   for (const gift of gifts) {
     const [width, height, depth] = gift.size;
@@ -609,6 +740,14 @@ function createGifts(THREE, group) {
     );
     box.position.set(...gift.position);
     box.rotation.y = gift.rotation;
+
+    const ribbonMaterial = new THREE.MeshStandardMaterial({
+      color: gift.ribbon,
+      roughness: 0.35,
+      metalness: 0.3,
+      emissive: 0x2a0a1c,
+      emissiveIntensity: 0.5,
+    });
 
     const ribbonA = new THREE.Mesh(
       new THREE.BoxGeometry(width * 1.02, height * 1.02, depth * 0.16),
@@ -621,6 +760,267 @@ function createGifts(THREE, group) {
     box.add(ribbonA, ribbonB);
     group.add(box);
   }
+}
+
+function createHeartTexture(THREE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  traceHeart(context, 64, 68, 50);
+  context.fill();
+  return toTexture(THREE, canvas);
+}
+
+function createBatTexture(THREE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+
+  const wing = (direction) => {
+    context.save();
+    context.translate(64, 0);
+    context.scale(direction, 1);
+    context.beginPath();
+    context.moveTo(-8, 60);
+    context.quadraticCurveTo(-34, 48, -52, 64);
+    context.quadraticCurveTo(-36, 72, -48, 90);
+    context.quadraticCurveTo(-28, 82, -22, 94);
+    context.quadraticCurveTo(-16, 78, -8, 76);
+    context.closePath();
+    context.fill();
+    context.restore();
+  };
+
+  wing(1);
+  wing(-1);
+
+  context.beginPath();
+  context.ellipse(64, 72, 11, 16, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.beginPath();
+  context.moveTo(54, 60);
+  context.lineTo(50, 38);
+  context.lineTo(63, 52);
+  context.closePath();
+  context.fill();
+  context.beginPath();
+  context.moveTo(74, 60);
+  context.lineTo(78, 38);
+  context.lineTo(65, 52);
+  context.closePath();
+  context.fill();
+
+  return toTexture(THREE, canvas);
+}
+
+function traceHeart(context, cx, cy, size) {
+  context.beginPath();
+  context.moveTo(cx, cy + size * 0.42);
+  context.bezierCurveTo(
+    cx + size * 0.95,
+    cy - size * 0.12,
+    cx + size * 0.62,
+    cy - size * 0.78,
+    cx,
+    cy - size * 0.3
+  );
+  context.bezierCurveTo(
+    cx - size * 0.62,
+    cy - size * 0.78,
+    cx - size * 0.95,
+    cy - size * 0.12,
+    cx,
+    cy + size * 0.42
+  );
+  context.closePath();
+}
+
+function createMascotTexture(THREE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 320;
+  const context = canvas.getContext('2d');
+
+  // 恶魔尾巴
+  context.strokeStyle = '#2a1335';
+  context.lineWidth = 15;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(172, 262);
+  context.bezierCurveTo(224, 270, 246, 228, 228, 198);
+  context.stroke();
+  context.fillStyle = '#ff5fa2';
+  traceHeart(context, 228, 190, 16);
+  context.fill();
+
+  // 身体
+  context.shadowColor = 'rgba(255, 142, 199, 0.5)';
+  context.shadowBlur = 14;
+  context.fillStyle = '#22102a';
+  context.beginPath();
+  context.ellipse(128, 240, 54, 58, 0, 0, Math.PI * 2);
+  context.fill();
+  context.shadowBlur = 0;
+  context.fillStyle = 'rgba(253, 246, 255, 0.92)';
+  context.beginPath();
+  context.ellipse(128, 246, 30, 36, 0, 0, Math.PI * 2);
+  context.fill();
+
+  // 脚
+  context.fillStyle = '#1a0f22';
+  context.beginPath();
+  context.ellipse(103, 292, 16, 10, 0, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(153, 292, 16, 10, 0, 0, Math.PI * 2);
+  context.fill();
+
+  // 手
+  context.beginPath();
+  context.ellipse(76, 224, 14, 22, -0.3, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(180, 224, 14, 22, 0.3, 0, Math.PI * 2);
+  context.fill();
+
+  // 兜帽两侧的尖角
+  const flap = () => {
+    context.beginPath();
+    context.moveTo(92, 92);
+    context.bezierCurveTo(56, 72, 30, 86, 26, 120);
+    context.bezierCurveTo(22, 152, 36, 166, 48, 176);
+    context.bezierCurveTo(56, 150, 68, 130, 92, 118);
+    context.closePath();
+    context.fill();
+  };
+
+  context.shadowColor = 'rgba(255, 142, 199, 0.5)';
+  context.shadowBlur = 14;
+  context.fillStyle = '#22102a';
+  flap();
+  context.save();
+  context.translate(256, 0);
+  context.scale(-1, 1);
+  flap();
+  context.restore();
+
+  // 兜帽
+  context.beginPath();
+  context.moveTo(128, 40);
+  context.bezierCurveTo(84, 40, 70, 82, 72, 124);
+  context.bezierCurveTo(74, 158, 88, 176, 96, 188);
+  context.lineTo(160, 188);
+  context.bezierCurveTo(168, 176, 182, 158, 184, 124);
+  context.bezierCurveTo(186, 82, 172, 40, 128, 40);
+  context.closePath();
+  context.fill();
+  context.shadowBlur = 0;
+
+  // 兜帽尖端的粉色绒球
+  context.fillStyle = '#ff8ec7';
+  context.beginPath();
+  context.arc(34, 170, 13, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.arc(222, 170, 13, 0, Math.PI * 2);
+  context.fill();
+
+  // 脸
+  context.fillStyle = '#fdf6ff';
+  context.beginPath();
+  context.ellipse(128, 124, 46, 42, 0, 0, Math.PI * 2);
+  context.fill();
+
+  // 额头骷髅徽章
+  context.fillStyle = '#fdf6ff';
+  context.beginPath();
+  context.moveTo(128, 56);
+  context.bezierCurveTo(114, 56, 110, 66, 112, 76);
+  context.bezierCurveTo(114, 82, 118, 84, 120, 87);
+  context.lineTo(136, 87);
+  context.bezierCurveTo(138, 84, 142, 82, 144, 76);
+  context.bezierCurveTo(146, 66, 142, 56, 128, 56);
+  context.closePath();
+  context.fill();
+  context.fillStyle = '#2a1335';
+  traceHeart(context, 121, 70, 4.5);
+  context.fill();
+  traceHeart(context, 135, 70, 4.5);
+  context.fill();
+
+  // 眼睛
+  context.fillStyle = '#1a0f22';
+  context.beginPath();
+  context.ellipse(110, 124, 5, 8, 0, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(146, 124, 5, 8, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  context.beginPath();
+  context.arc(112, 121, 1.6, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.arc(148, 121, 1.6, 0, Math.PI * 2);
+  context.fill();
+
+  // 微笑与腮红
+  context.strokeStyle = '#1a0f22';
+  context.lineWidth = 3;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(120, 142);
+  context.quadraticCurveTo(128, 150, 136, 142);
+  context.stroke();
+  context.fillStyle = 'rgba(255, 142, 199, 0.35)';
+  context.beginPath();
+  context.ellipse(96, 138, 8, 5, 0, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(160, 138, 8, 5, 0, 0, Math.PI * 2);
+  context.fill();
+
+  // 领口蝴蝶结
+  context.save();
+  context.translate(128, 192);
+  context.fillStyle = '#ff8ec7';
+  context.beginPath();
+  context.ellipse(-14, -2, 13, 9, -0.35, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(14, -2, 13, 9, 0.35, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#ff5fa2';
+  context.beginPath();
+  context.arc(0, 0, 6, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+
+  return toTexture(THREE, canvas);
+}
+
+function loadTexture(THREE, url) {
+  return new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(
+      url,
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        resolve(texture);
+      },
+      undefined,
+      reject
+    );
+  });
+}
+
+function toTexture(THREE, canvas) {
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
 }
 
 function pickWeighted(weights) {

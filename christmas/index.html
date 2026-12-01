@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>电子圣诞树 · Merry Christmas</title>
-  <meta name="description" content="一棵可以点亮的电子圣诞树。写下你的圣诞祝福，生成一张专属贺卡。" />
-  <meta name="theme-color" content="#060b18" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060b18'/%3E%3Cpath d='M32 10 18 30h9L14 46h36L37 30h9z' fill='%233ee6a8'/%3E%3Crect x='29' y='46' width='6' height='8' rx='2' fill='%23f5c96a'/%3E%3C/svg%3E" />
+  <title>Merry Christmas</title>
+  <meta name="description" content="一棵黑粉甜酷风的电子圣诞树。写下你的圣诞祝福，生成一张专属贺卡。" />
+  <meta name="theme-color" content="#0b0612" />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0612'/%3E%3Cpath d='M32 10 18 30h9L14 46h36L37 30h9z' fill='%23ff8ec7'/%3E%3Crect x='29' y='46' width='6' height='8' rx='2' fill='%23b892ff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
+
 <body>
   <div id="app">
     <canvas id="scene" aria-label="可交互的 3D 粒子圣诞树"></canvas>
@@ -18,15 +21,15 @@
       <svg class="fallback__tree" viewBox="0 0 320 400" role="img" aria-label="静态圣诞树">
         <defs>
           <linearGradient id="treeFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#1d6b4f" />
-            <stop offset="1" stop-color="#0b2f22" />
+            <stop offset="0" stop-color="#3a1730" />
+            <stop offset="1" stop-color="#170a1e" />
           </linearGradient>
         </defs>
-        <polygon points="160,24 104,150 216,150" fill="url(#treeFill)" stroke="#3ee6a8" stroke-opacity=".5" />
-        <polygon points="160,96 86,238 234,238" fill="url(#treeFill)" stroke="#3ee6a8" stroke-opacity=".5" />
-        <polygon points="160,178 68,344 252,344" fill="url(#treeFill)" stroke="#3ee6a8" stroke-opacity=".5" />
-        <rect x="146" y="344" width="28" height="34" rx="4" fill="#6b3f2a" />
-        <g fill="#f5c96a">
+        <polygon points="160,24 104,150 216,150" fill="url(#treeFill)" stroke="#ff8ec7" stroke-opacity=".5" />
+        <polygon points="160,96 86,238 234,238" fill="url(#treeFill)" stroke="#ff8ec7" stroke-opacity=".5" />
+        <polygon points="160,178 68,344 252,344" fill="url(#treeFill)" stroke="#ff8ec7" stroke-opacity=".5" />
+        <rect x="146" y="344" width="28" height="34" rx="4" fill="#4a2440" />
+        <g fill="#ff8ec7">
           <circle class="twinkle" cx="160" cy="62" r="4" />
           <circle class="twinkle" cx="132" cy="128" r="3.4" style="animation-delay:.4s" />
           <circle class="twinkle" cx="188" cy="120" r="3.4" style="animation-delay:.9s" />
@@ -35,30 +38,54 @@
           <circle class="twinkle" cx="98" cy="306" r="4.2" style="animation-delay:.7s" />
           <circle class="twinkle" cx="222" cy="292" r="3.8" style="animation-delay:1.5s" />
         </g>
-        <circle cx="160" cy="24" r="7" fill="#ffe9b0" />
+        <circle cx="160" cy="24" r="7" fill="#ffd6ea" />
       </svg>
     </div>
 
     <header class="site-header">
-      <p class="site-header__eyebrow">A Little Light For You</p>
+      <p class="site-header__eyebrow">A Little Dark, A Little Sweet</p>
       <h1 class="site-header__title">Merry Christmas</h1>
       <p class="site-header__meta"><span id="countdown">距离圣诞还有 -- 天</span></p>
     </header>
 
     <aside class="panel wish-panel" id="wishPanel" aria-label="许愿墙">
       <div class="panel__head">
-        <h2>许愿墙</h2>
+        <h2>
+          <span class="kuromi-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+              <path d="M13 12 6 4l3 12z" fill="#2a1335" />
+              <path d="M27 12 34 4l-3 12z" fill="#2a1335" />
+              <circle cx="6.5" cy="4.5" r="2.6" fill="#ff8ec7" />
+              <circle cx="33.5" cy="4.5" r="2.6" fill="#ff8ec7" />
+              <path d="M20 6c-7 0-10 6-10 13v5h20v-5c0-7-3-13-10-13z" fill="#2a1335" />
+              <ellipse cx="20" cy="22" rx="8.5" ry="7.5" fill="#fdf6ff" />
+              <circle cx="17" cy="22" r="1.5" fill="#1a0f22" />
+              <circle cx="23" cy="22" r="1.5" fill="#1a0f22" />
+              <path d="M18.5 26c.8.9 2.2.9 3 0" stroke="#1a0f22" stroke-width="1" fill="none" stroke-linecap="round" />
+              <circle cx="20" cy="11" r="3.2" fill="#fdf6ff" />
+              <circle cx="18.9" cy="11" r="0.8" fill="#2a1335" />
+              <circle cx="21.1" cy="11" r="0.8" fill="#2a1335" />
+            </svg>
+          </span>
+          许愿墙
+        </h2>
         <span class="panel__count" id="wishCount">0 条祝福</span>
       </div>
       <ul class="wish-list" id="wishList"></ul>
-      <p class="panel__empty" id="wishEmpty">还没有祝福，来写下第一条吧。</p>
+      <div class="panel__empty" id="wishEmpty">
+        <img class="panel__empty-art" src="./assets/kuromi-moon.png" alt="" loading="lazy" />
+        <p>还没有祝福，来写下第一条吧。</p>
+      </div>
     </aside>
 
     <aside class="panel controls" aria-label="氛围控制">
-      <div class="panel__head"><h2>氛围</h2></div>
+      <div class="panel__head">
+        <h2>氛围</h2>
+      </div>
       <div class="control-row">
         <span>灯光</span>
-        <button class="switch" id="lightsToggle" role="switch" aria-checked="true" aria-label="灯光开关"><span></span></button>
+        <button class="switch" id="lightsToggle" role="switch" aria-checked="true"
+          aria-label="灯光开关"><span></span></button>
       </div>
       <div class="control-row">
         <span>亮度</span>
@@ -66,11 +93,13 @@
       </div>
       <div class="control-row">
         <span>雪花</span>
-        <button class="switch" id="snowToggle" role="switch" aria-checked="true" aria-label="雪花开关"><span></span></button>
+        <button class="switch" id="snowToggle" role="switch" aria-checked="true"
+          aria-label="雪花开关"><span></span></button>
       </div>
       <div class="control-row">
         <span>音乐</span>
-        <button class="switch" id="musicToggle" role="switch" aria-checked="false" aria-label="音乐开关"><span></span></button>
+        <button class="switch" id="musicToggle" role="switch" aria-checked="false"
+          aria-label="音乐开关"><span></span></button>
       </div>
     </aside>
 
@@ -90,7 +119,7 @@
           <input id="wishName" maxlength="12" autocomplete="off" required placeholder="例如：小鹿" />
         </label>
         <label>祝福
-          <textarea id="wishText" maxlength="60" required placeholder="愿你的冬天有灯，有暖，有惊喜。"></textarea>
+          <textarea id="wishText" maxlength="60" required placeholder="愿你的夜晚有点甜，也有点小坏。"></textarea>
         </label>
         <div class="modal__actions">
           <button type="button" class="btn" data-close>取消</button>
@@ -102,6 +131,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="loading" id="loading">
+      <img class="loading__mascot" src="./assets/kuromi-stand.png" alt="" />
       <div class="loading__ring" aria-hidden="true"></div>
       <p>正在点亮圣诞树</p>
     </div>
@@ -116,4 +146,5 @@
   </script>
   <script type="module" src="./js/main.js"></script>
 </body>
+
 </html>

@@ -28,6 +28,13 @@ const wishes = loadWishes();
 const sharedWishes = [];
 const audio = createAudio();
 
+const MASCOT_LINES = [
+  '不许偷看我的恶魔尾巴。',
+  '再点我，就把你的愿望藏进骷髅里。',
+  '平安夜，要不要和我一起捣蛋？',
+  '树顶的蝴蝶结是我的，别抢。',
+];
+
 let tree = null;
 let snow = null;
 let cardBusy = false;
@@ -47,7 +54,11 @@ async function init() {
 
   try {
     tree = await createTreeScene(canvas);
-    snow = createSnow(tree.THREE, tree.scene, tree.glowTexture, { mobile: tree.isMobile });
+    tree.onMascotClick(() => {
+      const line = MASCOT_LINES[Math.floor(Math.random() * MASCOT_LINES.length)];
+      toast(line);
+    });
+    snow = createSnow(tree.THREE, tree.scene, tree.heartTexture, { mobile: tree.isMobile });
     tree.onFrame((dt, time) => snow.update(dt, time));
   } catch (error) {
     console.error('[christmas] 3D 场景初始化失败，已切换为静态树', error);

@@ -19,11 +19,11 @@ export function createSnow(THREE, scene, glowTexture, { mobile = false } = {}) {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
 
   const material = new THREE.PointsMaterial({
-    size: mobile ? 0.075 : 0.1,
+    size: mobile ? 0.085 : 0.12,
     map: glowTexture,
-    color: 0xdbe7ff,
+    color: 0xffc2e2,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.7,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     sizeAttenuation: true,

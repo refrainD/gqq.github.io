@@ -27,20 +27,28 @@ export async function exportGreetingCard({ image, wish }) {
   }
 
   const shade = context.createLinearGradient(0, CARD_HEIGHT * 0.38, 0, CARD_HEIGHT);
-  shade.addColorStop(0, 'rgba(5, 10, 22, 0)');
-  shade.addColorStop(0.55, 'rgba(5, 10, 22, 0.86)');
-  shade.addColorStop(1, 'rgba(5, 10, 22, 0.98)');
+  shade.addColorStop(0, 'rgba(11, 6, 18, 0)');
+  shade.addColorStop(0.55, 'rgba(11, 6, 18, 0.86)');
+  shade.addColorStop(1, 'rgba(11, 6, 18, 0.98)');
   context.fillStyle = shade;
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
   const topShade = context.createLinearGradient(0, 0, 0, 320);
-  topShade.addColorStop(0, 'rgba(5, 10, 22, 0.82)');
-  topShade.addColorStop(1, 'rgba(5, 10, 22, 0)');
+  topShade.addColorStop(0, 'rgba(11, 6, 18, 0.82)');
+  topShade.addColorStop(1, 'rgba(11, 6, 18, 0)');
   context.fillStyle = topShade;
   context.fillRect(0, 0, CARD_WIDTH, 320);
 
   drawFrame(context);
   drawHeader(context);
+
+  try {
+    const stamp = await loadImage('./assets/kuromi-fly.png');
+    drawStamp(context, stamp);
+  } catch {
+    // 素材缺失时跳过贴纸
+  }
+
   drawWish(context, name, text);
   drawFootprint(context);
 
@@ -71,9 +79,9 @@ export async function exportGreetingCard({ image, wish }) {
 
 function drawBackground(context) {
   const background = context.createLinearGradient(0, 0, 0, CARD_HEIGHT);
-  background.addColorStop(0, '#050a16');
-  background.addColorStop(0.55, '#081226');
-  background.addColorStop(1, '#0d1a33');
+  background.addColorStop(0, '#0b0612');
+  background.addColorStop(0.55, '#1a0c20');
+  background.addColorStop(1, '#241028');
   context.fillStyle = background;
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 }
@@ -85,17 +93,17 @@ function drawStars(context) {
     const radius = Math.random() * 1.8 + 0.4;
     context.beginPath();
     context.arc(x, y, radius, 0, Math.PI * 2);
-    context.fillStyle = `rgba(220, 235, 255, ${0.15 + Math.random() * 0.55})`;
+    context.fillStyle = `rgba(255, 220, 240, ${0.15 + Math.random() * 0.55})`;
     context.fill();
   }
 }
 
 function drawFrame(context) {
-  context.strokeStyle = 'rgba(245, 201, 106, 0.42)';
+  context.strokeStyle = 'rgba(255, 142, 199, 0.45)';
   context.lineWidth = 2;
   context.strokeRect(36, 36, CARD_WIDTH - 72, CARD_HEIGHT - 72);
 
-  context.strokeStyle = 'rgba(245, 201, 106, 0.14)';
+  context.strokeStyle = 'rgba(255, 142, 199, 0.16)';
   context.lineWidth = 1;
   context.strokeRect(50, 50, CARD_WIDTH - 100, CARD_HEIGHT - 100);
 }
@@ -104,18 +112,84 @@ function drawHeader(context) {
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
 
-  context.fillStyle = '#f5c96a';
-  context.font = '600 40px Georgia, "Times New Roman", serif';
-  context.fillText('MERRY CHRISTMAS', CARD_WIDTH / 2, 128);
+  drawBow(context, CARD_WIDTH / 2, 86, 1.7);
 
-  context.fillStyle = 'rgba(234, 242, 255, 0.55)';
+  context.fillStyle = '#ff8ec7';
+  context.font = '600 40px Georgia, "Times New Roman", serif';
+  context.fillText('MERRY CHRISTMAS', CARD_WIDTH / 2, 162);
+
+  context.fillStyle = 'rgba(255, 220, 240, 0.55)';
   context.font = '400 20px Georgia, "Times New Roman", serif';
-  context.fillText('A LITTLE LIGHT FOR YOU', CARD_WIDTH / 2, 168);
+  context.fillText('A LITTLE DARK, A LITTLE SWEET', CARD_WIDTH / 2, 202);
+}
+
+function drawBow(context, cx, cy, scale) {
+  context.save();
+  context.translate(cx, cy);
+  context.scale(scale, scale);
+  context.lineJoin = 'round';
+  context.strokeStyle = '#8e2f62';
+  context.lineWidth = 2;
+
+  const loop = (direction) => {
+    context.beginPath();
+    context.moveTo(0, 2);
+    context.bezierCurveTo(-16 * direction, -18, -30 * direction, -6, -26 * direction, 4);
+    context.bezierCurveTo(-22 * direction, 14, -9 * direction, 11, 0, 5);
+    context.closePath();
+    context.fillStyle = '#ff8ec7';
+    context.fill();
+    context.stroke();
+  };
+
+  loop(1);
+  loop(-1);
+
+  context.beginPath();
+  context.moveTo(-2, 6);
+  context.lineTo(-11, 24);
+  context.lineTo(-4, 25);
+  context.lineTo(1, 10);
+  context.closePath();
+  context.fillStyle = '#ff5fa2';
+  context.fill();
+  context.stroke();
+  context.beginPath();
+  context.moveTo(2, 6);
+  context.lineTo(11, 24);
+  context.lineTo(4, 25);
+  context.lineTo(-1, 10);
+  context.closePath();
+  context.fill();
+  context.stroke();
+
+  context.beginPath();
+  context.arc(0, 2, 6, 0, Math.PI * 2);
+  context.fillStyle = '#ff5fa2';
+  context.fill();
+  context.stroke();
+
+  context.restore();
+}
+
+function drawStamp(context, image) {
+  const height = 214;
+  const width = (image.width / image.height) * height;
+  const right = CARD_WIDTH - 74;
+  const centerY = 70 + height / 2;
+
+  context.save();
+  context.translate(right, centerY);
+  context.rotate(-0.07);
+  context.shadowColor = 'rgba(255, 142, 199, 0.35)';
+  context.shadowBlur = 26;
+  context.drawImage(image, -width, -height / 2, width, height);
+  context.restore();
 }
 
 function drawWish(context, name, text) {
   context.textAlign = 'center';
-  context.fillStyle = '#eaf2ff';
+  context.fillStyle = '#fdf6ff';
   context.font = '500 44px "Noto Serif SC", "Songti SC", "SimSun", serif';
 
   const lines = wrapText(context, text, CARD_WIDTH - 200);
@@ -131,7 +205,7 @@ function drawWish(context, name, text) {
     y += 66;
   }
 
-  context.fillStyle = 'rgba(245, 201, 106, 0.9)';
+  context.fillStyle = 'rgba(255, 142, 199, 0.95)';
   context.font = '400 28px "Noto Serif SC", "Songti SC", "SimSun", serif';
   context.fillText(`— ${name}`, CARD_WIDTH / 2, y + 40);
 }
@@ -139,7 +213,7 @@ function drawWish(context, name, text) {
 function drawFootprint(context) {
   context.textAlign = 'center';
   const address = `${location.host}${location.pathname}`.replace(/\/index\.html$/, '/');
-  context.fillStyle = 'rgba(159, 176, 204, 0.7)';
+  context.fillStyle = 'rgba(201, 174, 210, 0.7)';
   context.font = '400 22px "PingFang SC", "Microsoft YaHei", sans-serif';
   context.fillText(address, CARD_WIDTH / 2, CARD_HEIGHT - 78);
 }
